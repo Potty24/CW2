@@ -1,5 +1,5 @@
-#Incompletd: delete;
-#Completed: view, stage name, capacity, location, performer, add, update, ;
+#Incompletd: null;
+#Completed: view, stage name, capacity, location, performer, add, update, delete;
 
 from pathlib import Path
 import json
@@ -74,6 +74,22 @@ def update_stage():
 
     print("Stage ID not found. Please check the ID and try again.")
 
+def delete_stage():
+    pass
+
+    stage_id = input("Enter the ID of the stage you want to delete (stage_n): ")
+    
+    for stage in all_stages:
+        if stage["id"] == stage_id:
+            confirmation = input(f"Are you sure you want to delete the stage '{stage['name']}'? (yes/no): ").strip().lower()
+            if confirmation == "yes":
+                all_stages.remove(stage)
+                save_stages()
+                print(f"Stage '{stage['name']}' has been deleted.")
+            elif confirmation == "no":
+                print("Deletion cancelled.")
+            return
+
 def display_stages():
     print("\n--- Stage Names ---")
     for stage in all_stages:
@@ -97,20 +113,23 @@ def display_stages():
     print("Stage not found. Please check the name and try again.")
         
 while True:
-    display_prompt = input("\nEnter 'display' to show all stage names, 'update' to update a stage, 'add' to add a new stage or 'exit' to quit: ")
+    display_prompt = input("\nEnter 'display', 'add', 'update', 'delete', or 'exit': ")
     
     if display_prompt.lower() == 'display':
         display_stages()
-        
-    elif display_prompt.lower() == 'update':
-        update_stage()
 
-    elif display_prompt.lower() == 'exit':
-        break
-    
     elif display_prompt.lower() == 'add':
         name = input("Enter stage name: ")
         capacity = int(input("Enter stage capacity: "))
         location = input("Enter stage location: ")
         performer = input("Enter performer name: ")
         add_stage(name, capacity, location, performer)
+        
+    elif display_prompt.lower() == 'update':
+        update_stage()
+
+    elif display_prompt.lower() == 'delete':
+        delete_stage()
+
+    elif display_prompt.lower() == 'exit':
+        break
