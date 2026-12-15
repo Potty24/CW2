@@ -1,29 +1,29 @@
 #Incompletd:  update, delete;
 #Completed: view, stage name, capacity, location, performer, add,;
 
-all_stages = [
-    {
-        "id": "stage_1",
-        "name": "placeholder1",
-        "capacity": 9,
-        "location": "place1",
-        "performer": "none1",
-    },
-    {
-        "id": "stage_2",
-        "name": "placeholder2",
-        "capacity": 99,
-        "location": "place2",
-        "performer": "none2",
-    },
-    {
-        "id": "stage_3",
-        "name": "placeholder3",
-        "capacity": 999,
-        "location": "place3",
-        "performer": "none3",
-    },
-]
+from pathlib import Path
+import json
+
+DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "stage.json"
+
+default_stages = []
+
+def save_stages():
+    DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with open(DATA_FILE, "w", encoding="utf-8") as f:
+        json.dump(all_stages, f, indent=4)
+        
+def load_stages():
+    if not DATA_FILE.exists():
+        DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
+        with open(DATA_FILE, "w", encoding="utf-8") as f:
+            json.dump(default_stages, f, indent=4)
+        return [stage.copy() for stage in default_stages]
+
+    with open(DATA_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
+    
+all_stages = load_stages()
 
 def generate_stage_id():
     existing_ids = {stage["id"] for stage in all_stages}
@@ -41,6 +41,7 @@ def add_stage(name, capacity, location, performer):
         "performer": performer,
     }
     all_stages.append(new_stage)
+    save_stages()
     print(f"Id: {new_stage['id']}, Stage Name: {new_stage['name']}, Capacity: {new_stage['capacity']}, Location: {new_stage['location']}, Performer: {new_stage['performer']}")
 
 def display_stages():

@@ -1,0 +1,23 @@
+[
+    {
+        "id": "stage_1",
+        "name": "placeholder1",
+        "capacity": 9,
+        "location": "place1",
+        "performer": "none1"
+    },
+    {
+        "id": "stage_2",
+        "name": "placeholder2",
+        "capacity": 99,
+        "location": "place2",
+        "performer": "none2"
+    },
+    {
+        "id": "stage_3",
+        "name": "placeholder3",
+        "capacity": 999,
+        "location": "place3",
+        "performer": "none3"
+    }
+]
