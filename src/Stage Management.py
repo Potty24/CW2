@@ -1,30 +1,29 @@
 #Incompletd: Add, update, delete;
 #Completed: view, stage name, capacity, location, performer;
 
-stage_1 = {
-    
-    "name": "placeholder1",
-    "capacity": 9,
-    "location": "place1",
-    "performer": "none1",
-}
-stage_2 = {
-    
-    "name": "placeholder2",
-    "capacity": 99,
-    "location": "place2",
-    "performer": "none2",
-}
-stage_3 = {
-    
-    "name": "placeholder3",
-    "capacity": 999,
-    "location": "place3",
-    "performer": "none3",
-}
-
-all_stages = [stage_1, stage_2, stage_3]
-
+all_stages = [
+    {
+        "id": "stage_1",
+        "name": "placeholder1",
+        "capacity": 9,
+        "location": "place1",
+        "performer": "none1",
+    },
+    {
+        "id": "stage_2",
+        "name": "placeholder2",
+        "capacity": 99,
+        "location": "place2",
+        "performer": "none2",
+    },
+    {
+        "id": "stage_3",
+        "name": "placeholder3",
+        "capacity": 999,
+        "location": "place3",
+        "performer": "none3",
+    },
+]
 
 def display_stages():
     print("\n--- Stage Names ---")
@@ -45,6 +44,8 @@ def display_stages():
         if stage['name'].lower() == stage_view_prompt.lower():
             print(f"Stage Name: {stage['name']}, Capacity: {stage['capacity']}, Location: {stage['location']}, Performer: {stage['performer']}")
             return
+        
+    print("Stage not found. Please check the name and try again.")
         
 while True:
     display_prompt = input("\nEnter 'display' to show all stage names or 'exit' to quit: ")
