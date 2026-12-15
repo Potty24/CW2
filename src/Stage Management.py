@@ -1,5 +1,5 @@
-#Incompletd: Add, update, delete;
-#Completed: view, stage name, capacity, location, performer;
+#Incompletd:  update, delete;
+#Completed: view, stage name, capacity, location, performer, add,;
 
 all_stages = [
     {
@@ -24,6 +24,24 @@ all_stages = [
         "performer": "none3",
     },
 ]
+
+def generate_stage_id():
+    existing_ids = {stage["id"] for stage in all_stages}
+    num = len(all_stages) + 1
+    while f"stage_{num}" in existing_ids:
+        num += 1
+    return f"stage_{num}"
+
+def add_stage(name, capacity, location, performer):
+    new_stage = {
+        "id": generate_stage_id(),
+        "name": name,
+        "capacity": capacity,
+        "location": location,
+        "performer": performer,
+    }
+    all_stages.append(new_stage)
+    print(f"Id: {new_stage['id']}, Stage Name: {new_stage['name']}, Capacity: {new_stage['capacity']}, Location: {new_stage['location']}, Performer: {new_stage['performer']}")
 
 def display_stages():
     print("\n--- Stage Names ---")
@@ -53,3 +71,10 @@ while True:
         display_stages()
     elif display_prompt.lower() == 'exit':
         break
+    elif display_prompt.lower() == 'add':
+        name = input("Enter stage name: ")
+        capacity = int(input("Enter stage capacity: "))
+        location = input("Enter stage location: ")
+        performer = input("Enter performer name: ")
+        add_stage(name, capacity, location, performer)
+        
