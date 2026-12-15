@@ -1,5 +1,5 @@
-#Incompletd:  update, delete;
-#Completed: view, stage name, capacity, location, performer, add,;
+#Incompletd: delete;
+#Completed: view, stage name, capacity, location, performer, add, update, ;
 
 from pathlib import Path
 import json
@@ -44,6 +44,36 @@ def add_stage(name, capacity, location, performer):
     save_stages()
     print(f"Id: {new_stage['id']}, Stage Name: {new_stage['name']}, Capacity: {new_stage['capacity']}, Location: {new_stage['location']}, Performer: {new_stage['performer']}")
 
+def update_stage():
+    stage_id = input("Enter the ID of the stage you want to update (stage_n): ")
+    
+    for stage in all_stages:
+        if stage["id"] == stage_id:
+            update_prompt = input("What would you like to update? (name/capacity/location/performer/cancel): ").strip().lower()
+
+            if update_prompt == "cancel":
+                print("Update cancelled.")
+                return
+            
+            if update_prompt not in ["name", "capacity", "location", "performer"]:
+                print("Invalid option. Please choose from name, capacity, location, performer, or cancel.")
+                return
+            
+            update_value = input(f"Enter the new value for {update_prompt}: ")
+            if update_prompt == "capacity":
+                try:
+                    update_value = int(update_value)
+                except ValueError:
+                    print("Capacity must be an integer. Update cancelled.")
+                    return
+            
+            stage[update_prompt] = update_value
+            save_stages()
+            print(f"Updated details: Name: {stage['name']}, Capacity: {stage['capacity']}, Location: {stage['location']}, Performer: {stage['performer']}")
+            return
+
+    print("Stage ID not found. Please check the ID and try again.")
+
 def display_stages():
     print("\n--- Stage Names ---")
     for stage in all_stages:
@@ -67,15 +97,20 @@ def display_stages():
     print("Stage not found. Please check the name and try again.")
         
 while True:
-    display_prompt = input("\nEnter 'display' to show all stage names or 'exit' to quit: ")
+    display_prompt = input("\nEnter 'display' to show all stage names, 'update' to update a stage, 'add' to add a new stage or 'exit' to quit: ")
+    
     if display_prompt.lower() == 'display':
         display_stages()
+        
+    elif display_prompt.lower() == 'update':
+        update_stage()
+
     elif display_prompt.lower() == 'exit':
         break
+    
     elif display_prompt.lower() == 'add':
         name = input("Enter stage name: ")
         capacity = int(input("Enter stage capacity: "))
         location = input("Enter stage location: ")
         performer = input("Enter performer name: ")
         add_stage(name, capacity, location, performer)
-        
