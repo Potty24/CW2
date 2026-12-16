@@ -31,6 +31,7 @@ all_performers = [
         "release_year": 2018
         "song_duration": "5:31"
         "contact_details": "arianagrande@republic.com"
+        "view": 904 billion,
     }
 ]
 
