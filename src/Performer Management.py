@@ -1,55 +1,37 @@
-#Incompletd: Add, update, delete;
-#Completed: view, stage name, capacity, location, performer;
+# Performer Management system
+# Incomplete: Add, update, delete;
+# Completed: view, name, genre, contact details;
 
 all_performers = [
     {
-        "id": "performer_1",
-        "name": "placeholder1",
+        "id": "perf_1",
+        "song_name": "TOO BAD",
+        "name": "G-Dragon",
+        "genre": "K-Pop / Hip-Hop",
+        "release_year": 2025
+        "song_duration": "2:40"
+        "contact_details": "gdragon@yg.com"
+        "view": 69 million,
+    },
+    {
+        "id": "perf_2",
+        "song_name": "We don't talk anymore",
+        "name": "Charlie Puth",
         "genre": "Pop",
-        "stage": "stage1",
-        "performance_time": "20:00",
+        "release_year": 2016
+        "song_duration": "3:50"
+        "contact_details": "charlieputh@atlantic.com"
+        "view": 3.6 billion,
     },
     {
-        "id": "performer_2",
-        "name": "placeholder2",
-        "genre": "Rock",
-        "stage": "stage2",
-        "performance_time": "25:00",
-    },
-    {
-        "id": "performer_3",
-        "name": "placeholder3",
-        "genre": "Jazz",
-        "stage": "stage3",
-        "performance_time": "30:00",
-    },   
+        "id": "perf_3",
+        "song_name": "thank u, next",
+        "name": "Ariana Grande",
+        "genre": "Pop / R&B",
+        "release_year": 2018
+        "song_duration": "5:31"
+        "contact_details": "arianagrande@republic.com"
+    }
 ]
 
-def display_performer():
-    print("\n--- Performers Names ---")
-    for performer in all_performers:
-        print(f"- {performer['name']} -")
-        
-    performer_view_prompt = input("\nEnter the name of a performer to view its details ('all' to view all, 'exit' to cancel): ").strip()
-
-    if performer_view_prompt.lower() == 'exit':
-        return
-    
-    if performer_view_prompt.lower() == 'all':
-        for performer in all_performers:
-            print(f"Performer Name: {performer['name']}, Genre: {performer['genre']}, Performance Time: {performer['performance_time']}")
-        return
-    
-    for performer in all_performers:
-        if performer['name'].lower() == performer_view_prompt.lower():
-            print(f"Performer Name: {performer['name']}, Genre: {performer['genre']}, Performance Time: {performer['performance_time']}")
-            return
-        
-    print("Performer not found. Please check the name and try again.")
-        
-while True:
-    display_prompt = input("\nEnter 'display' to show all performer names or 'exit' to quit: ")
-    if display_prompt.lower() == 'display':
-        display_performer()
-    elif display_prompt.lower() == 'exit':
-        break
+def load_performers():
