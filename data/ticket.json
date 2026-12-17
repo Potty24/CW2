@@ -1,9 +1,20 @@
 [
     {
         "id": 1,
+        "name": "Early Bird",
+        "price": 50,
+        "available_quantity": 100
+    },
+    {
+        "id": 2,
+        "name": "VIP",
+        "price": 200,
+        "available_quantity": 50
+    },
+    {
+        "id": 3,
         "name": "Festival Day Pass",
         "price": 25.0,
-        "total_quantity": 20,
-        "available_quantity": 19
+        "available_quantity": 20
     }
 ]
