@@ -30,7 +30,7 @@ def add_ticket(name, price, available_quantity, records=None):
         return None
     if not isinstance(price, (int, float)) or price <= 0:
         return None
-    if not isinstance(available_quantity, int) or available_quantity < 0:
+    if not isinstance(available_quantity, int) or isinstance(available_quantity, bool) or available_quantity < 0:
         return None
 
     ticket_id = max((record["id"] for record in records), default=0) + 1
@@ -70,7 +70,7 @@ def update_ticket(ticket_id, name=None, price=None,
                 ticket["price"] = price
 
             if available_quantity is not None:
-                if not isinstance(available_quantity, int) or available_quantity < 0:
+                if not isinstance(available_quantity, int) or isinstance(available_quantity, bool) or available_quantity < 0:
                     return None
                 ticket["available_quantity"] = available_quantity
 
@@ -95,6 +95,31 @@ def delete_ticket(ticket_id, records=None):
     return True
 
 
-# Singular aliases are kept in case main.py imports these names.
+def sell_ticket(ticket_id, quantity, records=None):
+    persist = records is None
+    records = load_records() if persist else records
+
+    if not isinstance(quantity, int) or isinstance(quantity, bool) or quantity < 1:
+        return None, "Please enter a valid quantity."
+
+    for ticket in records:
+        if ticket["id"] == ticket_id:
+            if ticket["available_quantity"] < quantity:
+                return None, "Not enough tickets available."
+
+            ticket["available_quantity"] -= quantity
+
+            if persist:
+                save_records(records)
+
+            return ticket, "Tickets sold successfully."
+
+    return None, "Ticket not found."
+
+
+# Singular aliases
 load_record = load_records
 save_record = save_records
+
+# Compatibility alias for main.py
+sell_tickets = sell_ticket
