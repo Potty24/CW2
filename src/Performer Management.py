@@ -11,30 +11,18 @@ DEFAULT_PERFORMERS = [
         "name": "G-Dragon",
         "genre": "K-Pop / Hip-Hop",
         "contact": "gdragon@yg.com",
-        "song_name": "TOO BAD",
-        "release_year": 2025,
-        "song_duration": "2:40",
-        "view_count": "69 million",
     },
     {
         "id": 2,
         "name": "Charlie Puth",
         "genre": "Pop",
         "contact": "charlieputh@atlantic.com",
-        "song_name": "We don't talk anymore",
-        "release_year": 2016,
-        "song_duration": "3:50",
-        "view_count": "3.6 billion",
     },
     {
         "id": 3,
         "name": "Ariana Grande",
         "genre": "Pop / R&B",
         "contact": "arianagrande@republic.com",
-        "song_name": "thank u, next",
-        "release_year": 2018,
-        "song_duration": "5:31",
-        "view_count": "904 million",
     },
 ]
 
@@ -75,16 +63,7 @@ def get_performers(records=None):
     return load_record()
 
 
-def add_performer(
-    name,
-    genre,
-    contact,
-    records=None,
-    song_name="",
-    release_year="",
-    song_duration="",
-    view_count="",
-):
+def add_performer(name, genre, contact, records=None):
     use_external_list = records is not None
     target_records = records if use_external_list else load_record()
 
@@ -93,10 +72,6 @@ def add_performer(
         "name": str(name).strip(),
         "genre": str(genre).strip(),
         "contact": str(contact).strip(),
-        "song_name": str(song_name).strip(),
-        "release_year": release_year,
-        "song_duration": str(song_duration).strip(),
-        "view_count": str(view_count).strip(),
     }
     target_records.append(new_performer)
 
@@ -111,10 +86,6 @@ def update_performer(
     genre=None,
     contact=None,
     records=None,
-    song_name=None,
-    release_year=None,
-    song_duration=None,
-    view_count=None,
 ):
     use_external_list = records is not None
     target_records = records if use_external_list else load_record()
@@ -127,14 +98,6 @@ def update_performer(
                 item["genre"] = str(genre).strip()
             if contact is not None:
                 item["contact"] = str(contact).strip()
-            if song_name is not None:
-                item["song_name"] = str(song_name).strip()
-            if release_year is not None:
-                item["release_year"] = release_year
-            if song_duration is not None:
-                item["song_duration"] = str(song_duration).strip()
-            if view_count is not None:
-                item["view_count"] = str(view_count).strip()
 
             if not use_external_list:
                 save_record(target_records)
