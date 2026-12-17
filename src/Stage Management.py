@@ -60,6 +60,10 @@ def update_stage():
                 return
             
             update_value = input(f"Enter the new value for {update_prompt}: ")
+            if not update_value:
+                print("No value entered. Update cancelled.")
+                return
+            
             if update_prompt == "capacity":
                 try:
                     update_value = int(update_value)
@@ -75,8 +79,6 @@ def update_stage():
     print("Stage ID not found. Please check the ID and try again.")
 
 def delete_stage():
-    pass
-
     stage_id = input("Enter the ID of the stage you want to delete (stage_n): ")
     
     for stage in all_stages:
@@ -88,9 +90,15 @@ def delete_stage():
                 print(f"Stage '{stage['name']}' has been deleted.")
             elif confirmation == "no":
                 print("Deletion cancelled.")
+            else:
+                print("Invalid input. Deletion cancelled.")
             return
 
 def display_stages():
+    if not all_stages:
+        print("No stages available.")
+        return
+    
     print("\n--- Stage Names ---")
     for stage in all_stages:
         print(f"- {stage['name']} -")
@@ -119,10 +127,39 @@ while True:
         display_stages()
 
     elif display_prompt.lower() == 'add':
-        name = input("Enter stage name: ")
-        capacity = int(input("Enter stage capacity: "))
-        location = input("Enter stage location: ")
+    #add a way to exit while adding
+        while True:
+            name = input("Enter stage name: ").strip()
+            if not name:
+                print("Stage name cannot be empty. Please try again.")
+                continue
+            break
+
+        while True:
+            capacity_check = input("Enter stage capacity: ").strip()
+            try:
+                capacity = int(capacity_check)
+            except ValueError:
+                print("Stage capacity must be an integer. Please try again.")
+                continue
+        
+            if capacity <= 0:
+                print("Stage capacity must be a positive integer. Please try again.")
+                continue
+            
+            break
+    
+        while True:
+            location = input("Enter stage location: ").strip()
+            if not location:
+                print("Stage location cannot be empty. Please try again.")
+                continue
+            
+            break
+
         performer = input("Enter performer name: ")
+        #no fail safe, update in accordance with performer functions 
+        
         add_stage(name, capacity, location, performer)
         
     elif display_prompt.lower() == 'update':
@@ -133,3 +170,6 @@ while True:
 
     elif display_prompt.lower() == 'exit':
         break
+
+    else:
+        print("Invalid option. Please enter 'display', 'add', 'update', 'delete', or 'exit'.")

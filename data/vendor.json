@@ -1,0 +1,18 @@
+[
+    {
+        "id": 1,
+        "name": "e",
+        "food_type": "e",
+        "pitch_location": "e",
+        "contact": "e",
+        "service_description": "e"
+    },
+    {
+        "id": 2,
+        "name": "Fresh Bites",
+        "food_type": "Street food",
+        "pitch_location": "B1",
+        "contact": "fresh.bites@example.com",
+        "service_description": "Hot meals and drinks"
+    }
+]
