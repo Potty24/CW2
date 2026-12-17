@@ -3,18 +3,18 @@
         "id": 1,
         "name": "Early Bird",
         "price": 50,
-        "available_quantity": 100
+        "total_quantity": 100
     },
     {
         "id": 2,
         "name": "VIP",
         "price": 200,
-        "available_quantity": 50
+        "total_quantity": 50
     },
     {
         "id": 3,
         "name": "Festival Day Pass",
         "price": 25.0,
-        "available_quantity": 20
+        "total_quantity": 20
     }
 ]
