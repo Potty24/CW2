@@ -6,7 +6,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_FILE = BASE_DIR / "data" / "performer.json"
 
 DEFAULT_PERFORMERS = [
+import json
+from pathlib import Path
+
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+DATA_FILE = BASE_DIR / "data" / "performer.json"
+
+DEFAULT_PERFORMERS = [
     {
+        "id": 1,
         "id": 1,
         "name": "G-Dragon",
         "genre": "K-Pop / Hip-Hop",
@@ -18,6 +27,7 @@ DEFAULT_PERFORMERS = [
     },
     {
         "id": 2,
+        "id": 2,
         "name": "Charlie Puth",
         "genre": "Pop",
         "contact": "charlieputh@atlantic.com",
@@ -27,6 +37,7 @@ DEFAULT_PERFORMERS = [
         "view_count": "3.6 billion",
     },
     {
+        "id": 3,
         "id": 3,
         "name": "Ariana Grande",
         "genre": "Pop / R&B",
