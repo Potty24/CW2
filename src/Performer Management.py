@@ -33,7 +33,7 @@ DEFAULT_PERFORMERS = [
         "contact": "arianagrande@republic.com",
         "song_name": "thank u, next",
         "release_year": 2018,
-        "song_duration": "5:30",
+        "song_duration": "5:31",
         "view_count": "904 million",
     },
 ]
