@@ -68,6 +68,65 @@ class SeatBookingTests(unittest.TestCase):
         self.assertIsNone(booking)
         self.assertIn("email", message)
 
+    def test_successful_seat_reservation(self):
+        with patch.object(seat_booking, "load_json", side_effect=self.mock_records):
+            booking, message = seat_booking.reserve_seat(
+                1, 1, "A2", "Alex", "alex@example.com", []
+            )
+
+        self.assertEqual(booking["seat"], "A2")
+        self.assertIn("successfully", message)
+
+    def test_cancel_booking_by_seat_and_show(self):
+        records = [
+            {"id": 1, "performance_id": 1, "seat": "A1", "status": "Booked"},
+            {"id": 2, "performance_id": 2, "seat": "A1", "status": "Booked"},
+        ]
+        booking, message = seat_booking.cancel_booking(
+            "a1", records, performance_id=1
+        )
+
+        self.assertEqual(booking["id"], 1)
+        self.assertEqual(records[0]["status"], "Cancelled")
+        self.assertEqual(records[1]["status"], "Booked")
+        self.assertIn("cancelled", message.lower())
+
+    def test_cancel_by_seat_requires_show_when_seat_is_ambiguous(self):
+        records = [
+            {"id": 1, "performance_id": 1, "seat": "A1", "status": "Booked"},
+            {"id": 2, "performance_id": 2, "seat": "A1", "status": "Booked"},
+        ]
+        booking, message = seat_booking.cancel_booking("A1", records)
+
+        self.assertIsNone(booking)
+        self.assertIn("more than one show", message.lower())
+
+    def test_persistent_cancel_restores_ticket_quantity(self):
+        bookings = [{
+            "id": 1,
+            "performance_id": 1,
+            "ticket_id": 1,
+            "seat": "A1",
+            "status": "Booked",
+        }]
+        tickets = [{"id": 1, "quantity": 19}]
+
+        def fake_load(path):
+            return bookings if path.name == "booking.json" else tickets
+
+        with (
+            patch.object(seat_booking, "load_json", side_effect=fake_load),
+            patch.object(seat_booking, "save_json") as save,
+        ):
+            booking, message = seat_booking.cancel_booking(
+                "A1", performance_id=1
+            )
+
+        self.assertEqual(booking["status"], "Cancelled")
+        self.assertEqual(tickets[0]["quantity"], 20)
+        self.assertIn("cancelled", message.lower())
+        self.assertEqual(save.call_count, 2)
+
 
 if __name__ == "__main__":
     unittest.main()

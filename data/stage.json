@@ -1,23 +1,29 @@
 [
     {
         "id": "stage_1",
-        "name": "Midnight Sun (remember to set limitations of amount of stages, goes for locations & performers too)",
+        "name": "placeholder1",
         "capacity": 9,
-        "location": "West Block",
-        "performer": "G-Dragon"
+        "location": "place1",
+        "performer": "none1"
     },
     {
         "id": "stage_2",
-        "name": "Rising Moon",
+        "name": "placeholder2",
         "capacity": 99,
-        "location": "East Block",
-        "performer": "Charlie Puth"
+        "location": "place2",
+        "performer": "none2"
     },
     {
         "id": "stage_3",
-        "name": "Dark is the Night",
+        "name": "placeholder3",
         "capacity": 999,
-        "location": "North Block",
-        "performer": "Ariana Grande"
+        "location": "place3",
+        "performer": "none3"
+    },
+    {
+        "id": 4,
+        "name": "Main Stage",
+        "capacity": 120,
+        "location": "North Lawn"
     }
 ]

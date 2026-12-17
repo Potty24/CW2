@@ -1,0 +1,14 @@
+[
+    {
+        "id": 1,
+        "name": "beans",
+        "genre": "re",
+        "contact": "e"
+    },
+    {
+        "id": 2,
+        "name": "Silver Echo",
+        "genre": "Indie Rock",
+        "contact": "silver.echo@example.com"
+    }
+]

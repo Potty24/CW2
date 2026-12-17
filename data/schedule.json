@@ -1,0 +1,10 @@
+[
+    {
+        "id": 1,
+        "performer_id": 2,
+        "stage_id": 4,
+        "date": "2027-06-20",
+        "start_time": "18:00",
+        "end_time": "19:30"
+    }
+]

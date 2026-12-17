@@ -1,20 +1,8 @@
 [
     {
-        "id": "ticket_1",
-        "name": "Early Bird",
-        "price": 150,
-        "available_quantity": 500
-    },
-    {
-        "id": "ticket_2",
-        "name": "Standard",
-        "price": 250,
-        "available_quantity": 1000
-    },
-    {
-        "id": "ticket_3",
-        "name": "VIP",
-        "price": 500,
-        "available_quantity": 200
+        "id": 1,
+        "name": "Festival Day Pass",
+        "price": 25.0,
+        "quantity": 19
     }
 ]
