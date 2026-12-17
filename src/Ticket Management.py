@@ -22,7 +22,7 @@ def save_records(records):
         json.dump(records, file, indent=4)
 
 
-def add_ticket(name, price, available_quantity, records=None):
+def add_ticket(name, price, quantity, records=None):
     persist = records is None
     records = load_records() if persist else records
 
@@ -30,7 +30,7 @@ def add_ticket(name, price, available_quantity, records=None):
         return None
     if not isinstance(price, (int, float)) or price <= 0:
         return None
-    if not isinstance(available_quantity, int) or isinstance(available_quantity, bool) or available_quantity < 0:
+    if not isinstance(quantity, int) or isinstance(quantity, bool) or quantity < 0:
         return None
 
     ticket_id = max((record["id"] for record in records), default=0) + 1
@@ -39,7 +39,7 @@ def add_ticket(name, price, available_quantity, records=None):
         "id": ticket_id,
         "name": name.strip(),
         "price": price,
-        "available_quantity": available_quantity
+        "quantity": quantity
     }
 
     records.append(ticket)
@@ -53,7 +53,7 @@ def get_tickets(records=None):
 
 
 def update_ticket(ticket_id, name=None, price=None,
-                  available_quantity=None, records=None):
+                  quantity=None, records=None):
     persist = records is None
     records = load_records() if persist else records
 
@@ -69,10 +69,10 @@ def update_ticket(ticket_id, name=None, price=None,
                     return None
                 ticket["price"] = price
 
-            if available_quantity is not None:
-                if not isinstance(available_quantity, int) or isinstance(available_quantity, bool) or available_quantity < 0:
+            if quantity is not None:
+                if not isinstance(quantity, int) or isinstance(quantity, bool) or quantity < 0:
                     return None
-                ticket["available_quantity"] = available_quantity
+                ticket["quantity"] = quantity
 
             if persist:
                 save_records(records)
@@ -104,10 +104,10 @@ def sell_ticket(ticket_id, quantity, records=None):
 
     for ticket in records:
         if ticket["id"] == ticket_id:
-            if ticket["available_quantity"] < quantity:
+            if ticket["quantity"] < quantity:
                 return None, "Not enough tickets available."
 
-            ticket["available_quantity"] -= quantity
+            ticket["quantity"] -= quantity
 
             if persist:
                 save_records(records)
