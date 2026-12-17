@@ -1,20 +1,14 @@
 [
     {
-        "id": "ticket_1",
+        "id": 1,
         "name": "Early Bird",
-        "price": 150,
-        "available_quantity": 500
+        "price": 50,
+        "available_quantity": 100
     },
     {
-        "id": "ticket_2",
-        "name": "Standard",
-        "price": 250,
-        "available_quantity": 1000
-    },
-    {
-        "id": "ticket_3",
+        "id": 2,
         "name": "VIP",
-        "price": 500,
-        "available_quantity": 200
+        "price": 200,   
+        "available_quantity": 50
     }
 ]
