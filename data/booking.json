@@ -1,0 +1,20 @@
+[
+    {
+        "id": 1,
+        "performance_id": 1,
+        "ticket_id": 1,
+        "seat": "A1",
+        "visitor_name": "Taylor Sample",
+        "visitor_email": "taylor.sample@example.com",
+        "status": "Cancelled"
+    },
+    {
+        "id": 2,
+        "performance_id": 1,
+        "ticket_id": 1,
+        "seat": "A2",
+        "visitor_name": "beans",
+        "visitor_email": "urmom@gmail.com",
+        "status": "Booked"
+    }
+]

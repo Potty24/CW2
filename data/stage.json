@@ -19,5 +19,11 @@
         "capacity": 999,
         "location": "place3",
         "performer": "none3"
+    },
+    {
+        "id": 4,
+        "name": "Main Stage",
+        "capacity": 120,
+        "location": "North Lawn"
     }
 ]
