@@ -6,101 +6,164 @@ import json
 
 DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "stage.json"
 
-default_stages = []
+empty_stage = []
 
-def save_stages():
-    DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with open(DATA_FILE, "w", encoding="utf-8") as f:
-        json.dump(all_stages, f, indent=4)
-        
-def load_stages():
-    if not DATA_FILE.exists():
-        DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
-        with open(DATA_FILE, "w", encoding="utf-8") as f:
-            json.dump(default_stages, f, indent=4)
-        return [stage.copy() for stage in default_stages]
-
-    with open(DATA_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
+def load_stages(file_path=DATA_FILE):
+    path = Path(file_path)
     
-all_stages = load_stages()
+    if not path.exists() or path.stat().st_size == 0:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        
+        with path.open("w", encoding="utf-8") as f:
+            json.dump(empty_stage, f, indent=4)
+            
+        return [stage.copy() for stage in empty_stage]
 
-def generate_stage_id():
-    existing_ids = {stage["id"] for stage in all_stages}
-    num = len(all_stages) + 1
+    try:
+        with path.open("r", encoding="utf-8") as f:
+            data = json.load(f)
+            
+        return data if isinstance(data, list) else []
+    
+    except (json.JSONDecodeError, OSError):
+        print("Error loading stages. Returning empty list.")
+        
+        return []
+
+def save_stages(stage_data, file_path=DATA_FILE):
+    path = Path(file_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    
+    with path.open("w", encoding="utf-8") as f:
+        json.dump(stage_data, f, indent=4)
+        
+def get_stages(stage_data=None):
+    
+    if stage_data is None:
+        return load_stages()
+    
+    return stage_data 
+
+def check_stages(stage_data=None):
+    
+    return load_stages() if stage_data is None else stage_data
+
+def generate_stage_id(stage_data):
+    existing_ids = {str(stage.get("id", "")).strip() for stage in stage_data}
+    num = len(stage_data) + 1
     while f"stage_{num}" in existing_ids:
         num += 1
     return f"stage_{num}"
 
-def add_stage(name, capacity, location, performer):
+def add_stage(name, capacity, location, performer=None, stage_data=None):
+    acp_check = stage_data is None
+    #acp_check means acceptance check, to check if a change is requested
+    
+    target_stage_data = load_stages() if acp_check else stage_data
+    
+    #fs means failsafe, ancronym is used for cleaner formating 
+    fs_name = str(name).strip()
+    fs_location = str(location).strip()
+    fs_performer = str(performer).strip() if performer is not None else "none"
+    
+    if not fs_name or not fs_location:
+        return None
+    
+    if not fs_performer:
+        fs_performer = "none"
+        
+    if not isinstance(capacity, int) or capacity <= 0:
+        return None
+    
     new_stage = {
-        "id": generate_stage_id(),
-        "name": name,
+        "id": generate_stage_id(target_stage_data),
+        "name": fs_name,
         "capacity": capacity,
-        "location": location,
-        "performer": performer,
+        "location": fs_location,
+        "performer": fs_performer,
     }
-    all_stages.append(new_stage)
-    save_stages()
-    print(f"Id: {new_stage['id']}, Stage Name: {new_stage['name']}, Capacity: {new_stage['capacity']}, Location: {new_stage['location']}, Performer: {new_stage['performer']}")
 
-def update_stage():
-    stage_id = input("Enter the ID of the stage you want to update (stage_n): ")
+    target_stage_data.append(new_stage)
+    if acp_check:
+        save_stages(target_stage_data)
+        
+    return new_stage
+
+#continue here 
+def update_stage(stage_id, name=None, capacity=None, location=None, performer=None, stage_data=None):
+    acp_check = stage_data is None
+    target_stage_data = load_stages() if acp_check else stage_data
     
-    for stage in all_stages:
-        if stage["id"] == stage_id:
-            update_prompt = input("What would you like to update? (name/capacity/location/performer/cancel): ").strip().lower()
-
-            if update_prompt == "cancel":
-                print("Update cancelled.")
-                return
-            
-            if update_prompt not in ["name", "capacity", "location", "performer"]:
-                print("Invalid option. Please choose from name, capacity, location, performer, or cancel.")
-                return
-            
-            update_value = input(f"Enter the new value for {update_prompt}: ")
-            if not update_value:
-                print("No value entered. Update cancelled.")
-                return
-            
-            if update_prompt == "capacity":
-                try:
-                    update_value = int(update_value)
-                except ValueError:
-                    print("Capacity must be an integer. Update cancelled.")
-                    return
-            
-            stage[update_prompt] = update_value
-            save_stages()
-            print(f"Updated details: Name: {stage['name']}, Capacity: {stage['capacity']}, Location: {stage['location']}, Performer: {stage['performer']}")
-            return
-
-    print("Stage ID not found. Please check the ID and try again.")
-
-def delete_stage():
-    stage_id = input("Enter the ID of the stage you want to delete (stage_n): ")
+    fs_id_find = str(stage_id).strip().lower()
     
-    for stage in all_stages:
-        if stage["id"] == stage_id:
-            confirmation = input(f"Are you sure you want to delete the stage '{stage['name']}'? (yes/no): ").strip().lower()
-            if confirmation == "yes":
-                all_stages.remove(stage)
-                save_stages()
-                print(f"Stage '{stage['name']}' has been deleted.")
-            elif confirmation == "no":
-                print("Deletion cancelled.")
-            else:
-                print("Invalid input. Deletion cancelled.")
-            return
+    for stage in target_stage_data:
+        
+        if str(stage.get("id", "")).strip().lower() == fs_id_find:
 
-def display_stages():
-    if not all_stages:
+            if name is not None:
+                fs_name = str(name).strip()
+                
+                if not fs_name:
+                    return None
+                stage["name"] = fs_name
+                
+            if capacity is not None:
+                if isinstance(capacity, int) or isinstance(capacity, bool) or capacity <= 0:
+                    return None
+                
+                stage["capacity"] = capacity
+
+            if location is not None:
+                fs_location = str(location).strip()
+                
+                if not fs_location:
+                    return None
+                
+                stage["location"] = fs_location
+                
+            if performer is not None:
+                stage["performer"] = str(performer).strip()
+            
+            if acp_check:
+                save_stages(target_stage_data)
+                
+            return stage
+        
+    return None
+        
+def delete_stage(stage_id, stage_data=None):
+    acp_check = stage_data is None
+    target_stage_data = load_stages() if acp_check else stage_data
+
+    fs_id_find = str(stage_id).strip().lower()
+    
+    stage_update = []
+    for stage in target_stage_data:
+        
+        if str(stage.get("id", "")).strip().lower() != fs_id_find:
+            stage_update.append(stage)
+    
+    if len(stage_update) == len(target_stage_data):
+        return False
+    
+    if acp_check:
+        save_stages(stage_update)
+    else:
+        target_stage_data[:] = stage_update
+    return True
+
+def print_stage_details(stage):
+    print(f"Stage Name: {stage['name']}, Capacity: {stage['capacity']}, Location: {stage['location']}, Performer: {stage['performer']}")
+
+def display_stages(stage_data=None):
+    target_stage_data = check_stages(stage_data)
+    
+    if not target_stage_data:
         print("No stages available.")
         return
     
     print("\n--- Stage Names ---")
-    for stage in all_stages:
+    for stage in target_stage_data:
         print(f"- {stage['name']} -")
         
     stage_view_prompt = input("\nEnter the name of a stage to view its details ('all' to view all, 'exit' to cancel): ").strip()
@@ -109,67 +172,174 @@ def display_stages():
         return
     
     if stage_view_prompt.lower() == 'all':
-        for stage in all_stages:
-            print(f"Stage Name: {stage['name']}, Capacity: {stage['capacity']}, Location: {stage['location']}, Performer: {stage['performer']}")
+        for stage in target_stage_data:
+            print_stage_details(stage)
         return
     
-    for stage in all_stages:
+    for stage in target_stage_data:
         if stage['name'].lower() == stage_view_prompt.lower():
-            print(f"Stage Name: {stage['name']}, Capacity: {stage['capacity']}, Location: {stage['location']}, Performer: {stage['performer']}")
+            print_stage_details(stage)
             return
         
     print("Stage not found. Please check the name and try again.")
         
-while True:
-    display_prompt = input("\nEnter 'display', 'add', 'update', 'delete', or 'exit': ")
+def update_stage_menu():
+    stage_id = input("Enter the ID of the stage you want to update (stage_n): ").strip()
+    stage_data = load_stages()
     
-    if display_prompt.lower() == 'display':
-        display_stages()
-
-    elif display_prompt.lower() == 'add':
-    #add a way to exit while adding
-        while True:
-            name = input("Enter stage name: ").strip()
-            if not name:
-                print("Stage name cannot be empty. Please try again.")
-                continue
+    stage_check = None
+    for n in stage_data:
+        if str(n.get("id", "")).strip().lower() == stage_id.lower():
+            stage_check = n
             break
-
-        while True:
-            capacity_check = input("Enter stage capacity: ").strip()
-            try:
-                capacity = int(capacity_check)
-            except ValueError:
-                print("Stage capacity must be an integer. Please try again.")
-                continue
         
-            if capacity <= 0:
-                print("Stage capacity must be a positive integer. Please try again.")
-                continue
-            
-            break
+    if stage_check is None:
+        print("Stage not found. Please check the ID and try again.")
+        return
     
-        while True:
-            location = input("Enter stage location: ").strip()
-            if not location:
-                print("Stage location cannot be empty. Please try again.")
-                continue
-            
-            break
-
-        performer = input("Enter performer name: ")
-        #no fail safe, update in accordance with performer functions 
-        
-        add_stage(name, capacity, location, performer)
-        
-    elif display_prompt.lower() == 'update':
-        update_stage()
-
-    elif display_prompt.lower() == 'delete':
-        delete_stage()
-
-    elif display_prompt.lower() == 'exit':
-        break
-
+    stage_update_prompt = input("Enter what you want to update (name, capacity, location, performer), or 'cancel' to exit: ").strip().lower()
+    
+    if stage_update_prompt == 'cancel':
+        print("Update cancelled.")
+        return 
+    
+    if stage_update_prompt not in ['name', 'capacity', 'location', 'performer']:
+        print("Invalid option. Please choose from name, capacity, location, performer.")
+        return
+    
+    update_input = input(f"Enter the new value for {stage_update_prompt}: ").strip()
+    
+    if not update_input:
+        print("No input provided. Update cancelled.")
+        return
+    
+    kwargs = {}
+    if stage_update_prompt == 'capacity':
+        try:
+            kwargs['capacity'] = int(update_input)
+        except ValueError:
+            print("Invalid capacity. Update cancelled.")
+            return
     else:
-        print("Invalid option. Please enter 'display', 'add', 'update', 'delete', or 'exit'.")
+        kwargs[stage_update_prompt] = update_input
+        
+    updated_stage = update_stage(stage_id, **kwargs)
+    if updated_stage is None:
+        print("Invalid input. Update cancelled.")
+        return
+    
+    print(f"Updated details: Name: {updated_stage['name']}, Capacity: {updated_stage['capacity']}, Location: {updated_stage['location']}, Performer: {updated_stage['performer']}")
+
+def delete_stage_menu():
+    stage_id = input("Enter the ID of the stage you want to delete (stage_n): ").strip()
+    stage_data = load_stages()
+
+    stage_check = None
+    for n in stage_data:
+        if str(n.get("id", "")).strip().lower() == stage_id.lower():
+            stage_check = n
+            break
+        
+    if stage_check is None:
+        print("Stage not found. Please check the ID and try again.")
+        return
+    
+    input_check = input(f"yes/no to confirm deletion of '{stage_check['name']}'. ").strip().lower()
+    
+    if input_check == 'yes':
+        if delete_stage(stage_id):
+            print(f"Stage '{stage_check['name']}' has been deleted.")
+    elif input_check == 'no':
+        print("Deletion cancelled.")
+    else:
+        print("Invalid input. Deletion cancelled.")    
+        
+def run_stage_management():
+    while True:
+        display_prompt = input("\nEnter 'display', 'add', 'update', 'delete', or 'exit': ").strip().lower()
+        
+        if display_prompt == "display":
+            display_stages()
+            
+        elif display_prompt == "add":
+            switch = False
+            while True:
+                name = input("Enter stage name (or 'cancel' to exit): ").strip()
+                
+                if name.lower() in {"cancel", "exit"}:
+                    print("Add cancelled.")
+                    switch = True
+                    break
+                
+                if not name:
+                    print("Stage name cannot be empty. PLease try again.")
+                    continue
+                break
+            
+            if switch:
+                continue
+            
+            while True:
+                capacity_check = input("Enter stage capacity (or 'cancel' to exit): ").strip()
+                
+                if capacity_check.lower() in {"cancel", "exit"}:
+                    print("Add cancelled.")
+                    switch = True
+                    break
+                
+                try:
+                    capacity = int(capacity_check)
+                except ValueError:
+                    print("Stage capacity must be an integer. Please try again.")
+                    continue
+                
+                if capacity <= 0:
+                    print("Stage capacity must be a positive integer. Please try again.")
+                    continue
+                break
+            
+            if switch:
+                continue
+                        
+            while True:
+                location = input("Enter stage location (or 'cancel' to exit): ").strip()
+                
+                if location.lower() in {"cancel", "exit"}:
+                    print("Add cancelled.")
+                    switch = True
+                    break
+                
+                if not location:
+                    print("Stage location cannot be empty. Please try again.")
+                    continue
+                break
+            
+            if switch:
+                continue
+            
+            performer = input("Enter performer name: ").strip()
+            
+            added_stage = add_stage(name, capacity, location, performer)
+            if added_stage:
+                print(
+                    f"Id: {added_stage['id']}, Stage Name: {added_stage['name']}, "
+                    f"Capacity: {added_stage['capacity']}, Location: {added_stage['location']}, "
+                    f"Performer: {added_stage['performer']}"
+                )
+                
+        elif display_prompt == 'update':
+            update_stage_menu()
+            
+        elif display_prompt == 'delete':
+            delete_stage_menu()
+            
+        elif display_prompt == 'exit':
+            break
+        
+        else:
+            print("Invalid option. Please enter 'display', 'add', 'update', 'delete', or 'exit'.")
+            
+if __name__ == '__main__':
+    run_stage_management()
+    
+# i'm genuinely tweaking, this took so long,each time i worked on it i had to spend an hour reading back what my variables do, i regret not writing comments.

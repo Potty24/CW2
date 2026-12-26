@@ -294,40 +294,9 @@ def performer_menu():
             print("Invalid choice.")
         pause()
 
-
 def stage_menu():
-    while True:
-        clear_screen()
-        print("\nSTAGE MANAGEMENT")
-        print("1. Add  2. View  3. Update  4. Delete  5. Back")
-        choice = read_text("Choose: ")
-        if choice == "1":
-            stage = stages.add_stage(
-                require_text("Stage name: "),
-                read_positive_int("Capacity: "),
-                require_text("Location: "),
-            )
-            print("Added:", stage)
-        elif choice == "2":
-            print_records(stages.get_stages(), "Stages")
-        elif choice == "3":
-            stage_id = read_id("Stage ID: ")
-            stage = stages.update_stage(
-                stage_id,
-                require_text("New name: "),
-                read_positive_int("New capacity: "),
-                require_text("New location: "),
-            )
-            print("Updated:", stage) if stage else print("Stage not found.")
-        elif choice == "4":
-            stage_id = read_id("Stage ID: ")
-            print("Deleted." if stages.delete_stage(stage_id) else "Stage not found.")
-        elif choice == "5":
-            return
-        else:
-            print("Invalid choice.")
-        pause()
-
+    clear_screen()
+    stages.run_stage_management()
 
 def vendor_menu():
     while True:

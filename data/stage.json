@@ -25,12 +25,5 @@
         "name": "Main Stage",
         "capacity": 120,
         "location": "North Lawn"
-    },
-    {
-        "id": "stage_5",
-        "name": "A",
-        "capacity": 2,
-        "location": "B1",
-        "performer": "Shalong shalong"
     }
 ]
