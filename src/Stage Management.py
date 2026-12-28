@@ -2,11 +2,14 @@
 #Completed: view, stage name, capacity, location, performer, add, update, delete;
 
 from pathlib import Path
+import importlib.util
 import json
 
 DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "stage.json"
 
 empty_stage = []
+
+PERFORMER_FILES = ("Performer Management.py", "Performer_Management.py")
 
 def load_stages(file_path=DATA_FILE):
     path = Path(file_path)
@@ -23,12 +26,13 @@ def load_stages(file_path=DATA_FILE):
         with path.open("r", encoding="utf-8") as f:
             data = json.load(f)
             
-        return data if isinstance(data, list) else []
+    except (json.JSONDecodeError, OSError) as e:
+        raise RuntimeError(f"could not load {path}.") from e
     
-    except (json.JSONDecodeError, OSError):
-        print("Error loading stages. Returning empty list.")
-        
-        return []
+    if not isinstance(data, list):
+        raise RuntimeError(f"{path} should contain a list of stage data.")
+    
+    return data
 
 def save_stages(stage_data, file_path=DATA_FILE):
     path = Path(file_path)
@@ -37,16 +41,12 @@ def save_stages(stage_data, file_path=DATA_FILE):
     with path.open("w", encoding="utf-8") as f:
         json.dump(stage_data, f, indent=4)
         
-def get_stages(stage_data=None):
+def check_stages(stage_data=None):
     
     if stage_data is None:
         return load_stages()
     
     return stage_data 
-
-def check_stages(stage_data=None):
-    
-    return load_stages() if stage_data is None else stage_data
 
 def generate_stage_id(stage_data):
     existing_ids = {str(stage.get("id", "")).strip() for stage in stage_data}
@@ -72,7 +72,7 @@ def add_stage(name, capacity, location, performer=None, stage_data=None):
     if not fs_performer:
         fs_performer = "none"
         
-    if not isinstance(capacity, int) or capacity <= 0:
+    if not isinstance(capacity, int) or isinstance(capacity, bool) or capacity <= 0:
         return None
     
     new_stage = {
@@ -108,7 +108,7 @@ def update_stage(stage_id, name=None, capacity=None, location=None, performer=No
                 stage["name"] = fs_name
                 
             if capacity is not None:
-                if isinstance(capacity, int) or isinstance(capacity, bool) or capacity <= 0:
+                if not isinstance(capacity, int) or isinstance(capacity, bool) or capacity <= 0:
                     return None
                 
                 stage["capacity"] = capacity
@@ -153,7 +153,7 @@ def delete_stage(stage_id, stage_data=None):
     return True
 
 def print_stage_details(stage):
-    print(f"Stage Name: {stage['name']}, Capacity: {stage['capacity']}, Location: {stage['location']}, Performer: {stage['performer']}")
+    print(f"ID: {stage['id']}, Stage Name: {stage['name']}, Capacity: {stage['capacity']}, Location: {stage['location']}, Performer: {stage['performer']}")
 
 def display_stages(stage_data=None):
     target_stage_data = check_stages(stage_data)
@@ -176,12 +176,64 @@ def display_stages(stage_data=None):
             print_stage_details(stage)
         return
     
-    for stage in target_stage_data:
-        if stage['name'].lower() == stage_view_prompt.lower():
-            print_stage_details(stage)
-            return
+    matches = [s for s in target_stage_data if s['name'].lower() == stage_view_prompt.lower()]
+    
+    for stage in matches:
+        print_stage_details(stage)
         
-    print("Stage not found. Please check the name and try again.")
+    if not matches:
+        print("Stage not found.")
+        
+def get_performer_names():
+    folder = Path(__file__).resolve().parent
+    
+    for filename in PERFORMER_FILES:
+        module_path = folder / filename
+        
+        if not module_path.is_file():
+            continue
+        
+        try:
+            spec = importlib.util.spec_from_file_location("performer_management", module_path)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            
+            return [
+                p["name"].strip()
+                for p in module.get_performers()
+                if isinstance(p, dict) and isinstance(p.get("name"), str) and p["name"].strip()
+                
+            ]
+        except Exception as e:
+            print(f"Could not load performers: {e}")
+            return []
+        
+    print("Performer file not found.")
+    return []
+
+def prompt_performer():
+    names = get_performer_names()
+    lookup = {name.lower(): name for name in names}
+    
+    if names:
+        print("\n performers ")
+        for name in names:
+            print(f"- {name}")
+            
+    else:
+        print("No performers available.you can only enter 'none'.")
+        
+    while True:
+        choice = input("Enter performer name ('none' for no performer, 'cancel' to exit): ").strip().lower()
+        
+        if choice in {"cancel", "exit"}:
+            return None
+        if choice == "none":
+            return "none"
+        if choice in lookup:
+            return lookup[choice]
+        
+        print("Performer not found. Enter a name from the list, 'none', or 'cancel'.")
         
 def update_stage_menu():
     stage_id = input("Enter the ID of the stage you want to update (stage_n): ").strip()
@@ -207,11 +259,19 @@ def update_stage_menu():
         print("Invalid option. Please choose from name, capacity, location, performer.")
         return
     
-    update_input = input(f"Enter the new value for {stage_update_prompt}: ").strip()
-    
-    if not update_input:
-        print("No input provided. Update cancelled.")
-        return
+    if stage_update_prompt == 'performer':
+        update_input = prompt_performer()
+        
+        if update_input is None:
+            print("Update cancelled.")
+            return
+        
+    else:
+        update_input = input(f"Enter the new value for {stage_update_prompt}: ").strip()
+        
+        if not update_input:
+            print("No input provided. Update cancelled.")
+            return
     
     kwargs = {}
     if stage_update_prompt == 'capacity':
@@ -317,7 +377,11 @@ def run_stage_management():
             if switch:
                 continue
             
-            performer = input("Enter performer name: ").strip()
+            performer = prompt_performer()
+            
+            if performer is None:
+                print("Add cancelled.")
+                continue
             
             added_stage = add_stage(name, capacity, location, performer)
             if added_stage:
@@ -340,6 +404,10 @@ def run_stage_management():
             print("Invalid option. Please enter 'display', 'add', 'update', 'delete', or 'exit'.")
             
 if __name__ == '__main__':
-    run_stage_management()
+    try:
+        run_stage_management()
+        
+    except RuntimeError as e:
+        print(e)
     
 # i'm genuinely tweaking, this took so long,each time i worked on it i had to spend an hour reading back what my variables do, i regret not writing comments.
