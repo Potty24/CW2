@@ -1,8 +1,20 @@
 [
     {
         "id": 1,
-        "name": "Festival Day Pass",
+        "name": "Festival Early Bird",
+        "price": 15.0,
+        "quantity": 100
+    },
+    {
+        "id": 2,
+        "name": "Festival Normal",
         "price": 25.0,
-        "quantity": 19
+        "quantity": 300
+    },
+    {
+        "id": 3,
+        "name": "Festival VIP",
+        "price": 50.0,
+        "quantity": 50
     }
 ]

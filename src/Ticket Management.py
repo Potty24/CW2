@@ -1,10 +1,8 @@
-import json
-from pathlib import Path
+import json 
+from pathlib import Path #
 
 
 DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "ticket.json"
-
-
 def load_records():
     if not DATA_FILE.exists():
         return []
