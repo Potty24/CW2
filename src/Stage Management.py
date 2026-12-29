@@ -49,17 +49,27 @@ def check_stages(stage_data=None):
     return stage_data 
 
 def generate_stage_id(stage_data):
-    existing_ids = {str(stage.get("id", "")).strip() for stage in stage_data}
-    num = len(stage_data) + 1
-    while f"stage_{num}" in existing_ids:
-        num += 1
-    return f"stage_{num}"
+    numeric_ids = []
+    for stage in stage_data:
+        try:
+            numeric_ids.append(int(stage.get("id", 0)))
+        except (TypeError, ValueError):
+            pass
+    return max(numeric_ids, default=0) + 1
 
-def add_stage(name, capacity, location, performer=None, stage_data=None):
-    acp_check = stage_data is None
+def get_stages(records=None):
+    return load_stages() if records is None else records
+
+def add_stage(name, capacity, location, performer=None, stage_data=None, records=None):
+    if isinstance(performer, list) and stage_data is None and records is None:
+        records = performer
+        performer = None
+    acp_check = stage_data is None and records is None
     #acp_check means acceptance check, to check if a change is requested
-    
-    target_stage_data = load_stages() if acp_check else stage_data
+
+    target_stage_data = load_stages() if acp_check else (
+        records if records is not None else stage_data
+    )
     
     #fs means failsafe, ancronym is used for cleaner formating 
     fs_name = str(name).strip()
@@ -72,7 +82,13 @@ def add_stage(name, capacity, location, performer=None, stage_data=None):
     if not fs_performer:
         fs_performer = "none"
         
-    if not isinstance(capacity, int) or isinstance(capacity, bool) or capacity <= 0:
+    if isinstance(capacity, bool):
+        return None
+    try:
+        capacity = int(capacity)
+    except (TypeError, ValueError):
+        return None
+    if capacity <= 0:
         return None
     
     new_stage = {
@@ -90,9 +106,12 @@ def add_stage(name, capacity, location, performer=None, stage_data=None):
     return new_stage
 
 #continue here 
-def update_stage(stage_id, name=None, capacity=None, location=None, performer=None, stage_data=None):
-    acp_check = stage_data is None
-    target_stage_data = load_stages() if acp_check else stage_data
+def update_stage(stage_id, name=None, capacity=None, location=None, performer=None,
+                 stage_data=None, records=None):
+    acp_check = stage_data is None and records is None
+    target_stage_data = load_stages() if acp_check else (
+        records if records is not None else stage_data
+    )
     
     fs_id_find = str(stage_id).strip().lower()
     
@@ -108,9 +127,15 @@ def update_stage(stage_id, name=None, capacity=None, location=None, performer=No
                 stage["name"] = fs_name
                 
             if capacity is not None:
-                if not isinstance(capacity, int) or isinstance(capacity, bool) or capacity <= 0:
+                if isinstance(capacity, bool):
                     return None
-                
+                try:
+                    capacity = int(capacity)
+                except (TypeError, ValueError):
+                    return None
+                if capacity <= 0:
+                    return None
+
                 stage["capacity"] = capacity
 
             if location is not None:
