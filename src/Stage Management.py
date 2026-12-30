@@ -273,7 +273,7 @@ def update_stage_menu() -> None:
     
     print("\n--- Current STage IDs ---")
     for item in stages:
-        print(f"ID: {item['id']} - {item["name"]}")
+        print(f"ID: {item['id']} - {item['name']}")
         
     stage_id = input("Enter the ID of the stage you want to update: ").strip()
 
